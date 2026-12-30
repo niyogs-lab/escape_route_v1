@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Escape Route - a Neon Studio game</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#fff7ee;--muted:#ddd2ea;--panel:rgba(18,13,36,.9);--focus:#7fe7ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b1a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+main{position:fixed;left:0;top:0;right:0;bottom:0}
+#game{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.overlay{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,rgba(10,6,24,.2),rgba(10,6,24,.75));overflow:auto}
+.panel{width:100%;max-width:660px;max-height:100%;overflow:auto;background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:20px 24px;box-shadow:0 20px 60px rgba(0,0,0,.55);text-align:center}
+h1{margin:0 0 6px;font-size:44px;font-size:clamp(30px,6vw,54px);line-height:1.05;letter-spacing:.05em;font-weight:900;color:#ffcf7a}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){h1.logo{background:linear-gradient(180deg,#fff0b8 0%,#ffb347 50%,#ff7a90 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
+h2{font-size:15px;margin:16px 0 8px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+p{margin:6px 0;line-height:1.45}
+.tag{color:var(--muted);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.btn{min-height:44px;min-width:44px;padding:10px 20px;border-radius:10px;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.18)}
+.btn.primary{background:linear-gradient(180deg,#ffc266,#ff8a5c);color:#1a0f1f;border-color:#ffe0a8}
+.btn[aria-pressed="true"]{background:#ffcf7a;color:#1a0f1f;border-color:#fff0c8}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.records{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:12px 0 0;font-size:15px}
+.records div{display:flex;gap:8px}
+.records dt{color:var(--muted)}
+.records dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:auto auto;gap:6px 14px;justify-content:center;text-align:left;font-size:15px;margin:0 auto}
+kbd{display:inline-block;min-width:1.9em;padding:2px 6px;margin:0 2px;border-radius:6px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);font:600 14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center;color:var(--ink)}
+.note{font-size:14px;color:var(--muted)}
+.result{font-size:18px}
+.badge{display:inline-block;margin:4px;padding:3px 10px;border-radius:999px;background:#ffcf7a;color:#1a0f1f;font-weight:800;font-size:14px}
+#hud-buttons{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:70}
+.icon-btn{width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:rgba(18,13,36,.6);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.icon-btn svg{width:22px;height:22px;fill:currentColor}
+#touch{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px 14px 14px;pointer-events:none}
+#touch .grp{display:flex;gap:12px;pointer-events:auto}
+.tbtn{width:72px;height:72px;width:clamp(64px,15vmin,92px);height:clamp(64px,15vmin,92px);border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(18,13,36,.5);color:#fff;font:800 24px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tbtn.on{background:rgba(255,179,71,.7);color:#1a0f1f}
+#screen-intro{position:absolute;left:0;top:0;right:0;bottom:0;z-index:50;background:transparent;overflow:hidden}
+#intro-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#intro-skip{position:absolute;right:18px;bottom:18px;min-height:40px;padding:8px 16px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{opacity:.75}}}
+/* boot: real loading progress, then press to start (browsers only play sound after a key press or click) */
+#boot{position:absolute;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 45%,#16121f 0%,#050407 70%);color:var(--ink);text-align:center}
+#boot.ready{cursor:pointer}
+.boot-wrap{width:100%;max-width:560px}
+.boot-brand{margin:0 0 40px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.neon-word{font-size:52px;font-size:clamp(36px,7vw,78px);font-weight:800;letter-spacing:.14em;color:transparent;-webkit-text-stroke:3px #ff3bd8;text-shadow:0 0 6px rgba(255,59,216,.9),0 0 22px rgba(255,59,216,.55),0 0 48px rgba(255,59,216,.35)}
+@supports not (-webkit-text-stroke:1px #000){.neon-word{color:#ff3bd8}}
+.neon-sub{font-size:18px;font-size:clamp(14px,2.2vw,24px);font-weight:700;letter-spacing:.9em;margin-right:-.9em;color:#3ef0ff;text-shadow:0 0 8px rgba(62,240,255,.85),0 0 22px rgba(62,240,255,.45)}
+.boot-bar{position:relative;height:4px;margin:0 auto;max-width:420px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.boot-bar span{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff3bd8,#3ef0ff);transition:width .25s ease-out}
+.boot-status{margin:12px 0 0;min-height:1.5em;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.boot-start{margin-top:26px;letter-spacing:.16em;text-transform:uppercase;font-size:18px;padding:14px 30px}
+/* techno: a dark panel with a cyan edge, monospaced capitals and a slow sweep of light */
+.boot-start.techno{position:relative;overflow:hidden;margin-top:30px;padding:15px 34px;border-radius:3px;border:1px solid #3ef0ff;background:rgba(62,240,255,.07);color:#dafdff;font:600 15px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;box-shadow:0 0 14px rgba(62,240,255,.35),inset 0 0 14px rgba(62,240,255,.12);text-shadow:0 0 8px rgba(62,240,255,.7)}
+.boot-start.techno::before,.boot-start.techno::after{content:"";position:absolute;width:10px;height:10px;border:2px solid #ff3bd8;pointer-events:none}
+.boot-start.techno::before{left:4px;top:4px;border-right:0;border-bottom:0}
+.boot-start.techno::after{right:4px;bottom:4px;border-left:0;border-top:0}
+.boot-start.techno:hover{background:rgba(62,240,255,.16);color:#fff}
+.boot-start.techno .label{white-space:nowrap}
+.boot-start.techno .sweep{position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(90deg,transparent,rgba(62,240,255,.3),transparent);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.boot-start.techno .sweep{animation:sweep 2.6s ease-in-out infinite}}
+@keyframes sweep{0%{left:-40%}60%,100%{left:110%}}
+.boot-note{margin-top:14px;font-size:14px;color:var(--muted)}
+.boot-help{margin-top:22px;font-size:14px;color:#ffd9a8;opacity:0}
+@keyframes showHelp{to{opacity:1}}
+.boot-help.wait{animation:showHelp .4s 9s forwards}
+/* main menu: a left column over the live 3D showcase of the car */
+#screen-title{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:stretch;background:linear-gradient(90deg,rgba(3,2,8,.95) 0%,rgba(3,2,8,.82) 36%,rgba(3,2,8,.25) 62%,rgba(3,2,8,0) 78%)}
+@media (prefers-reduced-motion:no-preference){#screen-title.fade-in{animation:menuIn .8s ease-out both}}
+@keyframes menuIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.menu{--pad-r:28px;--pad-l:6vw;display:flex;flex-direction:column;width:100%;max-width:520px;padding:20px var(--pad-r) 20px var(--pad-l);overflow-y:auto;overflow-x:hidden}
+@supports (padding:min(1px,2px)){.menu{--pad-l:min(6vw,64px)}}   /* capped on wide screens where min() works */
+.menu-inner{margin:auto 0}   /* centred when there is room; when the column is taller than the window it starts at the top and scrolls */
+/* the head, as on the loading screen: the studio's neon sign, presents, then the game */
+.menu-head{text-align:center}
+.menu-brand{margin:0 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.neon-word,.neon-sub{text-transform:uppercase}   /* the sign is always in capitals, whatever STUDIO.name's case */
+.menu-brand .neon-word{font-size:44px;font-size:clamp(30px,3.6vw,52px);-webkit-text-stroke-width:2px}
+.menu-brand .neon-sub{font-size:14px;font-size:clamp(11px,1.2vw,16px)}
+.menu-kicker{margin:6px 0 0;font-size:12px;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;color:#a9a3b6}
+.menu h1.logo{margin:4px 0 2px;text-align:center;letter-spacing:.08em;font-size:34px;font-size:clamp(26px,3.3vw,46px);line-height:1.05;white-space:nowrap}
+.menu-sub{margin:0 0 16px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#c9c3d6}
+.menu h1.logo{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#f4f1ea;text-shadow:0 3px 0 rgba(0,0,0,.6)}
+.menu-list{display:flex;flex-direction:column;gap:8px}
+.menu-list>.btn{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;letter-spacing:.08em;text-transform:uppercase}
+.laps-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.laps-row .lbl{flex:0 0 auto;margin-right:4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.laps-row .btn{flex:1 1 0;min-width:64px;text-align:center;padding:10px 8px}
+.menu .records{justify-content:flex-start;margin-top:14px}
+/* dark theme: glass buttons with a neon edge */
+#screen-title .btn{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.45);color:#f4f1ea}
+#screen-title .btn:hover{background:rgba(62,240,255,.1);border-color:#3ef0ff}
+#screen-title .btn.primary{background:rgba(255,59,216,.16);border-color:#ff3bd8;color:#fff;box-shadow:0 0 14px rgba(255,59,216,.35),inset 0 0 10px rgba(255,59,216,.18)}
+#screen-title .btn.primary:hover{background:rgba(255,59,216,.28)}
+#screen-title .btn.primary kbd{border-color:rgba(255,255,255,.5);color:#fff}
+#screen-title .btn[aria-pressed="true"]{background:#3ef0ff;border-color:#c8fbff;color:#041217}
+/* shown in the loading screen's order: the sign, presents, the game, then the rest */
+@media (prefers-reduced-motion:no-preference){
+#screen-title.fade-in .menu-brand,#screen-title.fade-in .menu-kicker,#screen-title.fade-in h1.logo,#screen-title.fade-in .tape,#screen-title.fade-in .menu-sub,#screen-title.fade-in #menu-main{animation:stageIn .5s ease-out both}
+#screen-title.fade-in .menu-kicker{animation-delay:.15s}#screen-title.fade-in h1.logo{animation-delay:.3s}
+#screen-title.fade-in .tape{animation-name:tapeIn;animation-delay:.45s}#screen-title.fade-in .menu-sub,#screen-title.fade-in #menu-main{animation-delay:.5s}}
+@keyframes stageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tapeIn{from{opacity:0;transform:rotate(-1.6deg) translateX(-40px)}to{opacity:1;transform:rotate(-1.6deg)}}
+.menu-foot{margin-top:10px;font-size:13px;color:var(--muted)}
+@media (max-height:620px){.tape{display:none}.menu-brand .neon-word{font-size:28px}.menu-brand .neon-sub{font-size:10px}.menu-brand{margin-bottom:2px}.menu-kicker{margin-top:2px;font-size:11px}.menu h1.logo{font-size:28px}.menu-sub{margin-bottom:10px}.menu-list>.btn,.laps-row .btn{min-height:40px;padding-top:8px;padding-bottom:8px}}
+.sub-panel h2{margin:0 0 12px;font-size:18px;color:#ffcf7a}
+.sub-panel h2:focus{outline:none}
+.sub-panel .keys{justify-content:start}
+.back-row{justify-content:flex-start}
+.credits-list{margin:0;padding:0;list-style:none;font-size:15px;line-height:1.5}
+.credits-list li{margin:0 0 10px}
+.credits-list .role{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.credits-list a{color:#9fe3ff}
+/* Escape Route: stencilled, worn lettering (the wear mask is drawn at start-up, see cssGrime in main.js) and police tape */
+.stencil{-webkit-mask-image:var(--grime,none);mask-image:var(--grime,none);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.stencil .route{display:inline;color:#e2312b;letter-spacing:inherit}
+.tape{margin:4px calc(-1 * var(--pad-r)) 14px calc(-1 * var(--pad-l));padding:5px 0;transform:rotate(-1.6deg);background:#f2c90f;border-top:2px solid #111;border-bottom:2px solid #111;overflow:hidden;white-space:nowrap;font:900 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.tape span{padding-left:var(--pad-l)}
+@media (max-aspect-ratio:1/1){#screen-title{background:rgba(8,5,18,.8)}.menu{max-width:none;--pad-r:20px;--pad-l:20px}}
+</style>
+</head>
+<body>
+<main id="app">
+<section id="boot" aria-label="Neon Studio">
+ <div class="boot-wrap">
+  <p class="boot-brand" role="img" aria-label="Neon Studio" data-brand><span class="neon-word" aria-hidden="true">NEON</span><span class="neon-sub" aria-hidden="true">STUDIO</span></p>
+  <div class="boot-bar" id="boot-bar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="boot-fill"></span></div>
+  <p class="boot-status" id="boot-status">Loading</p>
+  <button type="button" class="btn boot-start techno" id="boot-start" hidden><span class="label">Press Enter to start</span><span class="sweep" aria-hidden="true"></span></button>
+  <p class="boot-note" id="boot-note" hidden>The intro has music. Press <kbd>M</kbd> at any time to mute it.</p>
+  <p class="boot-help wait" id="boot-help">Still loading? This 3D version runs through its small local server: run <kbd>start.sh</kbd> or <kbd>python3 serve.py</kbd>, then open http://127.0.0.1:8000.</p>
+ </div>
+</section>
+<canvas id="game" role="img" aria-label="Race view: your getaway car on a coast road, with seven other cars"></canvas>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<section id="screen-intro" aria-label="Game intro" hidden>
+ <canvas id="intro-cv" aria-hidden="true"></canvas>
+ <button type="button" class="btn" id="intro-skip">Skip intro (Enter)</button>
+</section>
+
+<section id="screen-title" aria-labelledby="title-h">
+ <div class="menu">
+  <div class="menu-inner">
+  <div class="menu-head">
+  <p class="menu-brand" role="img" aria-label="Neon Studio" data-brand><span class="neon-word" aria-hidden="true">NEON</span><span class="neon-sub" aria-hidden="true">STUDIO</span></p>
+  <p class="menu-kicker">presents</p>
+  <h1 id="title-h" class="logo stencil">ESCAPE <span class="route">ROUTE</span></h1>
+  <div class="tape" aria-hidden="true"><span>POLICE LINE &nbsp;DO NOT CROSS &nbsp;&#9632;&nbsp; POLICE LINE &nbsp;DO NOT CROSS &nbsp;&#9632;&nbsp; POLICE LINE &nbsp;DO NOT CROSS</span></div>
+  <p class="menu-sub">A game by <span data-founder>Shatadru</span></p>
+  </div>
+  <div id="menu-main">
+   <nav class="menu-list" aria-label="Main menu">
+    <button type="button" id="start-btn" class="btn primary">Start race <kbd>Enter</kbd></button>
+    <div class="laps-row" role="group" aria-labelledby="laps-h" id="lap-choices">
+     <span class="lbl" id="laps-h">Race length</span>
+     <button type="button" class="btn" data-laps="1" aria-pressed="false">1 lap</button>
+     <button type="button" class="btn" data-laps="3" aria-pressed="true">3 laps</button>
+     <button type="button" class="btn" data-laps="5" aria-pressed="false">5 laps</button>
+    </div>
+    <button type="button" id="controls-btn" class="btn" aria-controls="menu-controls" aria-expanded="false">Controls</button>
+    <button type="button" id="credits-btn" class="btn" aria-controls="menu-credits" aria-expanded="false">Credits</button>
+    <button type="button" id="intro-btn" class="btn">Watch intro</button>
+   </nav>
+   <dl class="records">
+    <div><dt>Best lap</dt><dd id="rec-lap">-:--.--</dd></div>
+    <div><dt id="rec-race-label">Best 3-lap race</dt><dd id="rec-race">-:--.--</dd></div>
+   </dl>
+   <p class="menu-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move, <kbd>Enter</kbd> choose, <kbd>&larr;</kbd><kbd>&rarr;</kbd> race length, <kbd>M</kbd> sound. <span id="storage-note"></span></p>
+  </div>
+  <div id="menu-controls" class="sub-panel" role="region" aria-labelledby="controls-h" hidden>
+   <h2 id="controls-h" tabindex="-1">Controls</h2>
+   <div class="keys">
+    <span><kbd>&uarr;</kbd> or <kbd>W</kbd></span><span>Accelerate</span>
+    <span><kbd>&darr;</kbd> or <kbd>S</kbd></span><span>Brake; hold it when stopped to reverse</span>
+    <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd></span><span>Steer: tap for small corrections, hold for bends. Nothing steers for you, so keep the car on the road (it can turn right round when slow)</span>
+    <span><kbd>P</kbd> or <kbd>Esc</kbd></span><span>Pause and resume</span>
+    <span><kbd>R</kbd></span><span>Restart (while paused or finished)</span>
+    <span><kbd>M</kbd></span><span>Sound on or off</span>
+    <span><kbd>T</kbd></span><span>Weather: auto, rain, wet or dry</span>
+    <span><kbd>N</kbd></span><span>Morning or dusk</span>
+   </div>
+   <p class="note">Grass slows you down, trees, posts and the barriers stop you, and rival cars block you. To turn round, slow down and keep steering, or back up with brake. On a phone or tablet, use the on-screen buttons.</p>
+   <div class="row back-row"><button type="button" class="btn" data-back>Back <kbd>Esc</kbd></button></div>
+  </div>
+  <div id="menu-credits" class="sub-panel" role="region" aria-labelledby="credits-h" hidden>
+   <h2 id="credits-h" tabindex="-1">Credits</h2>
+   <ul class="credits-list">
+    <li><span class="role">Studio</span><span data-studio>NEON STUDIO</span>, founded by <span data-founder>Shatadru</span></li>
+    <li><span class="role">Game design, code and art direction</span><span data-founder>Shatadru</span></li>
+    <li><span class="role">Intro film and studio logo</span>Original, made in code with three.js: live shots of the getaway and the Neon Studio neon sign, from the logo Shatadru supplied.</li>
+    <li><span class="role">Music</span>"Cinematic Sound Effects", a track chosen by <span data-founder>Shatadru</span>, who confirmed its licence allows sharing it with this game. If it cannot load, an original synthesized theme, "Coastline Run", plays instead.</li>
+    <li><span class="role">3D car</span><a href="https://sketchfab.com/3d-models/mclaren-f1-1993-by-alexka-294df724d96241cdbe0e0f3c91ad7fce" target="_blank" rel="noopener noreferrer">McLaren F1 1993</a> by Alex.Ka., CC BY-NC 4.0 (no commercial use)</li>
+    <li><span class="role">Trees</span><a href="https://sketchfab.com/3d-models/low-poly-trees-free-6a2952e0ebdd41fa93cefda6ae0a4102" target="_blank" rel="noopener noreferrer">Low Poly Trees Free</a> by Nicholas-3D, CC BY 4.0</li>
+    <li><span class="role">3D engine</span><a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> r160, MIT License</li>
+   </ul>
+   <div class="row back-row"><button type="button" class="btn" data-back>Back <kbd>Esc</kbd></button></div>
+  </div>
+  </div>
+ </div>
+</section>
+
+<section id="screen-pause" class="overlay" aria-labelledby="pause-h" hidden>
+ <div class="panel">
+  <h1 id="pause-h">Paused</h1>
+  <p class="tag" id="pause-info"></p>
+  <div class="row">
+   <button type="button" class="btn primary" id="resume-btn">Resume (P)</button>
+   <button type="button" class="btn" id="restart-btn">Restart race (R)</button>
+   <button type="button" class="btn" id="quit-btn">Quit to title (Q)</button>
+  </div>
+ </div>
+</section>
+
+<section id="screen-finish" class="overlay" aria-labelledby="finish-h" hidden>
+ <div class="panel">
+  <h1 id="finish-h">Finished</h1>
+  <p class="result" id="finish-pos"></p>
+  <dl class="records">
+   <div><dt>Race time</dt><dd id="fin-time"></dd></div>
+   <div><dt>Best lap this race</dt><dd id="fin-lap"></dd></div>
+  </dl>
+  <dl class="records">
+   <div><dt>Record lap</dt><dd id="fin-rec-lap"></dd></div>
+   <div><dt id="fin-rec-race-label">Record race</dt><dd id="fin-rec-race"></dd></div>
+  </dl>
+  <p id="fin-badges"></p>
+  <div class="row">
+   <button type="button" class="btn primary" id="again-btn">Race again (Enter)</button>
+   <button type="button" class="btn" id="title-btn">Title screen (Esc)</button>
+  </div>
+ </div>
+</section>
+
+<div id="hud-buttons">
+ <button type="button" class="icon-btn" id="pause-btn" aria-label="Pause (P)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
+ <button type="button" class="icon-btn" id="mute-btn" aria-label="Mute sound (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7l1.4 1.4a7 7 0 0 0 0-9.8zM18.3 5.7a9 9 0 0 1 0 12.6l1.4 1.4a11 11 0 0 0 0-15.4z"/><path id="snd-x" style="display:none" d="M15 9.4l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg></button>
+</div>
+
+<div id="touch" hidden>
+ <div class="grp">
+  <button type="button" class="tbtn" data-k="left" aria-label="Steer left" tabindex="-1">&#9664;</button>
+  <button type="button" class="tbtn" data-k="right" aria-label="Steer right" tabindex="-1">&#9654;</button>
+ </div>
+ <div class="grp">
+  <button type="button" class="tbtn" data-k="brake" aria-label="Brake or reverse" tabindex="-1">B/R</button>
+  <button type="button" class="tbtn" data-k="accel" aria-label="Accelerate" tabindex="-1">GO</button>
+ </div>
+</div>
+</main>
+
+<script type="importmap">{"imports":{"three":"./js/three.module.js","three/addons/":"./js/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
